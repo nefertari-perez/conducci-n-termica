@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conducción Térmica e Irreversibilidad | Simulador Estadístico PSSC</title>
+    <!-- Google Fonts: Outfit (headings) and Inter (body text) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="header-logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2V22M12 2L15 5M12 2L9 5M12 22L15 19M12 22L9 19" stroke="url(#logo-grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="6" cy="12" r="3" fill="#00f2fe"/>
+                    <circle cx="18" cy="12" r="3" fill="#ff3366"/>
+                    <defs>
+                        <linearGradient id="logo-grad" x1="0" y1="0" x2="24" y2="24">
+                            <stop offset="0%" stop-color="#ff3366"/>
+                            <stop offset="100%" stop-color="#00f2fe"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <h1>TermoSim <span>PSSC</span></h1>
+            </div>
+            <p class="header-subtitle">Simulador Didáctico de Conducción Térmica, Caos e Irreversibilidad (Capítulo 21)</p>
+        </header>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="dashboard-grid">
+            
+            <!-- PANEL DE CONTROL (IZQUIERDA) -->
+            <section class="panel panel-controls" id="panel-controles">
+                <h2 class="panel-title">Configuración Inicial</h2>
+                
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Temperatura Bloque Caliente (Izq)</span>
+                        <span id="val-temp-hot" class="value-display hot">100</span>
+                    </div>
+                    <input type="range" id="slide-temp-hot" min="30" max="150" value="100" class="styled-slider hot-slider">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Temperatura Bloque Frío (Der)</span>
+                        <span id="val-temp-cold" class="value-display cold">15</span>
+                    </div>
+                    <input type="range" id="slide-temp-cold" min="5" max="40" value="15" class="styled-slider cold-slider">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Partículas por Bloque (N)</span>
+                        <span id="val-particles" class="value-display">50</span>
+                    </div>
+                    <input type="range" id="slide-particles" min="10" max="120" value="50" step="5" class="styled-slider">
+                    <span class="control-help">N bajo muestra grandes fluctuaciones; N alto suaviza las curvas.</span>
+                </div>
+
+                <hr class="panel-divider">
+
+                <h3 class="subpanel-title">Control de la Simulación</h3>
+                
+                <div class="button-grid">
+                    <button id="btn-play-pause" class="btn btn-primary" title="Iniciar o pausar simulación">
+                        <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                            <path id="play-pause-icon" d="M8 5v14l11-7z"/>
+                        </svg>
+                        <span id="play-pause-text">Iniciar</span>
+                    </button>
+                    
+                    <button id="btn-step" class="btn btn-secondary" title="Avanzar un fotograma">
+                        <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                            <path d="M19 12l-6-4v8z"/>
+                        </svg>
+                        <span>Paso</span>
+                    </button>
+
+                    <button id="btn-reset" class="btn btn-secondary" title="Reiniciar con valores actuales">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>Reiniciar</span>
+                    </button>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Pared Central / Divisoria</span>
+                    </div>
+                    <div class="segmented-control">
+                        <input type="radio" id="wall-closed" name="wall-state" value="closed" checked>
+                        <label for="wall-closed">Cerrada</label>
+                        
+                        <input type="radio" id="wall-porous" name="wall-state" value="porous">
+                        <label for="wall-porous">Porosa</label>
+                        
+                        <input type="radio" id="wall-open" name="wall-state" value="open">
+                        <label for="wall-open">Abierta</label>
+                    </div>
+                </div>
+
+                <hr class="panel-divider">
+
+                <h3 class="subpanel-title">Experimento de Reversibilidad</h3>
+                
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Error de Inversión Micro</span>
+                        <span id="val-rev-error" class="value-display purple">0.05%</span>
+                    </div>
+                    <input type="range" id="slide-rev-error" min="0" max="2" value="0.05" step="0.01" class="styled-slider purple-slider">
+                    <span class="control-help">Perturbación aleatoria al invertir velocidades. 0% = Reversión perfecta.</span>
+                </div>
+
+                <button id="btn-reverse" class="btn btn-danger btn-full" title="Invierte todas las velocidades para intentar regresar al orden">
+                    <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19 8l-4 4h3c0 3.31-2.69 6-6 6-1.01 0-1.97-.25-2.8-.7l-1.46 1.46C8.97 19.54 10.43 20 12 20c4.42 0 8-3.58 8-8h3l-4-4zM6 12c0-3.31 2.69-6 6-6 1.01 0 1.97.25 2.8.7l1.46-1.46C15.03 4.46 13.57 4 12 4c-4.42 0-8 3.58-8 8H1l4 4 4-4H6z"/>
+                    </svg>
+                    <span>Intentar Invertir Proceso</span>
+                </button>
+            </section>
+
+            <!-- ÁREA DE ANIMACIÓN PRINCIPAL (CENTRO) -->
+            <section class="panel panel-simulation">
+                <div class="simulation-header">
+                    <div class="sim-badge hot-bg">Caliente (Izq)</div>
+                    <div class="sim-title">Micro-Mecánica de Partículas</div>
+                    <div class="sim-badge cold-bg">Frío (Der)</div>
+                </div>
+                
+                <div class="canvas-container">
+                    <canvas id="canvas-physics"></canvas>
+                    
+                    <!-- Capa indicadora sobre el canvas -->
+                    <div id="sim-message" class="sim-overlay-message hidden">Proceso Invertido - Rebobinando...</div>
+                </div>
+                
+                <div class="simulation-footer">
+                    <div class="footer-stat">
+                        <span>Partículas Izq:</span>
+                        <strong id="count-left">0</strong>
+                    </div>
+                    <div class="footer-stat">
+                        <span>Paso de Tiempo:</span>
+                        <strong id="time-step">0.00s</strong>
+                    </div>
+                    <div class="footer-stat">
+                        <span>Partículas Der:</span>
+                        <strong id="count-right">0</strong>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANEL DE GRÁFICAS Y MÉTRICAS (DERECHA) -->
+            <section class="panel panel-analytics">
+                <h2 class="panel-title">Métricas en Tiempo Real</h2>
+                
+                <!-- Tarjetas de métricas -->
+                <div class="metrics-grid">
+                    <div class="metric-card hot-card">
+                        <span class="metric-label">Temp Izquierda</span>
+                        <span id="metric-temp-left" class="metric-value">100.0</span>
+                    </div>
+                    <div class="metric-card cold-card">
+                        <span class="metric-label">Temp Derecha</span>
+                        <span id="metric-temp-right" class="metric-value">15.0</span>
+                    </div>
+                    <div class="metric-card mix-card">
+                        <span class="metric-label">Grado de Mezcla</span>
+                        <span id="metric-mix-ratio" class="metric-value">0%</span>
+                        <div class="progress-bar-container">
+                            <div id="mix-progress-bar" class="progress-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="metric-card entropy-card">
+                        <span class="metric-label">Entropía Relativa</span>
+                        <span id="metric-entropy" class="metric-value">0.00</span>
+                    </div>
+                </div>
+
+                <hr class="panel-divider">
+
+                <h3 class="subpanel-title">Historial de Temperatura (T vs t)</h3>
+                <div class="graph-container">
+                    <canvas id="canvas-temp-chart"></canvas>
+                </div>
+
+                <h3 class="subpanel-title">Distribución de Velocidades (Estadística)</h3>
+                <div class="graph-container">
+                    <canvas id="canvas-velocity-chart"></canvas>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- SECCIÓN PEDAGÓGICA (INFERIOR) -->
+        <footer class="app-pedagogy panel">
+            <h2 class="pedagogy-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
+                    <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+                    <path d="M12 16v-4"/>
+                    <path d="M12 8h.01"/>
+                </svg>
+                Guía Didáctica: ¿Qué estamos viendo? (PSSC Física, Cap. 21)
+            </h2>
+            
+            <div class="pedagogy-tabs">
+                <button class="tab-btn active" data-tab="tab-conduccion">Conducción Térmica</button>
+                <button class="tab-btn" data-tab="tab-irreversibilidad">Irreversibilidad</button>
+                <button class="tab-btn" data-tab="tab-fluctuaciones">Fluctuaciones y N</button>
+                <button class="tab-btn" data-tab="tab-reversibilidad">Reversión y Caos</button>
+            </div>
+
+            <div class="tab-content active" id="tab-conduccion">
+                <h3>La Conducción Térmica a Nivel Molecular</h3>
+                <p>En el mundo macroscópico, vemos que el calor "fluye" espontáneamente del cuerpo caliente al frío. Pero ¿qué es el calor a nivel microscópico? Este simulador ilustra que **el calor es simplemente energía mecánica (movimiento)**.</p>
+                <ul>
+                    <li>Las partículas en la mitad caliente se mueven a gran velocidad (representadas en <strong>ROJO</strong>).</li>
+                    <li>Las partículas en la mitad fría se mueven lentamente (representadas en <strong>AZUL</strong>).</li>
+                    <li>Al abrir la pared divisoria (o con una pared porosa), las partículas rápidas y lentas comienzan a colisionar en la zona de frontera.</li>
+                    <li>Durante cada choque elástico, una partícula rápida transfiere parte de su energía cinética a una partícula lenta. Sus colores cambian a <strong>PÚRPURA</strong>, indicando un nivel de energía intermedio.</li>
+                    <li>Este traspaso sucesivo de energía mediante colisiones individuales es lo que macroscópicamente denominamos **conducción térmica por contacto**.</li>
+                </ul>
+            </div>
+
+            <div class="tab-content" id="tab-irreversibilidad">
+                <h3>El Origen de la Irreversibilidad</h3>
+                <p>El libro <strong>PSSC (Capítulo 21)</strong> nos plantea una paradoja: las leyes de Newton para los choques individuales son **perfectamente reversibles** en el tiempo (si grabamos un choque de dos billas de billar y pasamos el video al revés, sigue cumpliendo la física de Newton). Sin embargo, la conducción térmica macroscópica es **irreversible**: nunca vemos que una taza de café tibia se separe espontáneamente en una mitad hirviendo y otra mitad helada.</p>
+                <p><strong>¿Por qué ocurre esto?</strong> Es una cuestión puramente de **probabilidad y estadística**:
+                    $$\text{Probabilidad de separación espontánea} \propto \left(\frac{1}{2}\right)^{N}$$
+                    Si tenemos pocas partículas (ej. 10), la probabilidad de que todas las rápidas se muevan hacia la izquierda por puro azar es pequeña pero factible. Sin embargo, con un número real de partículas (del orden del número de Avogadro, $6 \times 10^{23}$), la probabilidad de que se autoseparen espontáneamente es prácticamente <strong>cero</strong>. El desorden (o entropía) aumenta simplemente porque hay infinitamente más formas (microestados) de estar desordenado y mezclado que de estar ordenado.
+                </p>
+            </div>
+
+            <div class="tab-content" id="tab-fluctuaciones">
+                <h3>Fluctuaciones Estadísticas y Tamaño del Sistema</h3>
+                <p>Una de las lecciones clave del enfoque experimental del PSSC es el papel del tamaño del sistema en las fluctuaciones térmicas:</p>
+                <ul>
+                    <li><strong>Sistemas Pequeños (N = 10 partículas por bloque):</strong> Si configuras el simulador con pocas partículas, observarás que las curvas de temperatura izquierda y derecha fluctúan de manera salvaje e incluso se cruzan de vez en cuando después de mezclarse. Esto demuestra que la termodinámica clásica (leyes suaves y estables) no se aplica rígidamente a nivel de unas pocas moléculas.</li>
+                    <li><strong>Sistemas Grandes (N = 100+ partículas por bloque):</strong> Al aumentar el número de partículas, el comportamiento estadístico promedio se impone. Las fluctuaciones individuales se compensan entre sí y las curvas de temperatura convergen en una trayectoria exponencial suave hacia el equilibrio, tal como predice la termodinámica macroscópica.</li>
+                </ul>
+            </div>
+
+            <div class="tab-content" id="tab-reversibilidad">
+                <h3>La Reversión del Tiempo y el Caos Determinista</h3>
+                <p>El botón <strong>"Intentar Invertir Proceso"</strong> nos permite hacer un experimento mental de física teórica: ¿Qué pasa si invertimos las velocidades de todas las partículas ($\vec{v} \to -\vec{v}$)?</p>
+                <ul>
+                    <li><strong>Error de Inversión = 0.00% (Simetría Temporal Perfecta):</strong> Si detienes y rebotas las partículas con precisión infinita, verás que las partículas desandan su camino. Las partículas púrpuras chocan y se separan en rápidas (rojas) y lentas (azules), regresando exactamente a sus posiciones iniciales. ¡La física microscópica funciona al revés!</li>
+                    <li><strong>Error de Inversión > 0.00% (La Realidad Física):</strong> En el momento en que añadimos la más mínima perturbación (incluso un error insignificante de $0.01\%$), el sistema regresa brevemente hacia el orden inicial, pero rápidamente diverge y se vuelve a desorganizar.</li>
+                    <li><strong>¿Por qué?</strong> Debido al <strong>Caos Determinista</strong> (sensibilidad extrema a las condiciones iniciales, o inestabilidad de Lyapunov). Los choques entre esferas rígidas amplifican cualquier minúsculo error exponencialmente con cada colisión. Dado que en la naturaleza es imposible lograr una precisión microscópica infinita o evitar perturbaciones del entorno, los procesos macroscópicos son fundamentalmente irreversibles en la práctica.</li>
+                </ul>
+            </div>
+        </footer>
+    </div>
+
+    <!-- MAIN SCRIPT -->
+    <script src="script.js"></script>
+</body>
+</html>
